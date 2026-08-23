@@ -521,6 +521,17 @@
     background-position: right 0.9375rem center;
     padding-right: 2.25rem;
   }
+
+  /* The contact form composes its email in the browser, so the send button
+     cannot do anything without script. The same switch the reveals use — `js`
+     on <html> — swaps it for a plain mailto link rather than leaving a control
+     that fails silently. A `mailto:` form action would also work as a
+     fallback, but Chrome counts a non-HTTPS action as an insecure form and
+     turns autofill off for every field above it. */
+  html:not(.js) .needs-js,
+  html.js .no-js {
+    display: none;
+  }
 }
 
 @utility sr-only-focusable {

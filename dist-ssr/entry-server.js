@@ -1216,8 +1216,14 @@ function Contact() {
 	const [handedOff, setHandedOff] = useState(false);
 	/**
 	* There is no server behind this site, so the form composes a readable brief
-	* and hands it to the visitor's own mail client. Without JavaScript the plain
-	* `mailto:` form action still works — the email is just less tidy.
+	* and hands it to the visitor's own mail client.
+	*
+	* The <form> deliberately carries no `action`, `method` or `encType`: this
+	* submit never leaves the browser. A `mailto:` action would do the same job
+	* without script, but a form action that is not an HTTPS URL makes the whole
+	* form mixed content to Chrome — it warns "This form is not secure" and turns
+	* autofill off on every field. The no-script path is the plain mailto link
+	* below the fields instead.
 	*/
 	function onSubmit(event) {
 		event.preventDefault();
@@ -1318,9 +1324,6 @@ function Contact() {
 				className: "lg:col-span-7",
 				children: [/* @__PURE__ */ jsxs("form", {
 					onSubmit,
-					action: `mailto:${CONTACT.email}`,
-					method: "post",
-					encType: "text/plain",
 					className: "border border-rule bg-paper p-6 sm:p-8 lg:p-10 lift",
 					children: [
 						/* @__PURE__ */ jsxs("div", {
@@ -1452,7 +1455,7 @@ function Contact() {
 							]
 						}),
 						/* @__PURE__ */ jsxs("div", {
-							className: "mt-8 flex flex-wrap items-center gap-x-6 gap-y-4",
+							className: "needs-js mt-8 flex flex-wrap items-center gap-x-6 gap-y-4",
 							children: [/* @__PURE__ */ jsx(Button, {
 								type: "submit",
 								withArrow: true,
@@ -1469,6 +1472,20 @@ function Contact() {
 									"Required"
 								]
 							})]
+						}),
+						/* @__PURE__ */ jsxs("p", {
+							className: "no-js tech mt-8 text-muted",
+							children: [
+								"Sending the brief needs JavaScript — there is no server behind this form, so the browser composes the email itself. With scripts off, write to",
+								" ",
+								/* @__PURE__ */ jsx("a", {
+									href: `mailto:${CONTACT.email}`,
+									className: "link",
+									children: CONTACT.email
+								}),
+								" ",
+								"with the same details."
+							]
 						}),
 						/* @__PURE__ */ jsx("p", {
 							"aria-live": "polite",

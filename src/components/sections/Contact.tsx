@@ -33,8 +33,14 @@ export function Contact() {
 
   /**
    * There is no server behind this site, so the form composes a readable brief
-   * and hands it to the visitor's own mail client. Without JavaScript the plain
-   * `mailto:` form action still works — the email is just less tidy.
+   * and hands it to the visitor's own mail client.
+   *
+   * The <form> deliberately carries no `action`, `method` or `encType`: this
+   * submit never leaves the browser. A `mailto:` action would do the same job
+   * without script, but a form action that is not an HTTPS URL makes the whole
+   * form mixed content to Chrome — it warns "This form is not secure" and turns
+   * autofill off on every field. The no-script path is the plain mailto link
+   * below the fields instead.
    */
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -126,9 +132,6 @@ export function Contact() {
         <Reveal delay={80} className="lg:col-span-7">
           <form
             onSubmit={onSubmit}
-            action={`mailto:${CONTACT.email}`}
-            method="post"
-            encType="text/plain"
             className="border border-rule bg-paper p-6 sm:p-8 lg:p-10 lift"
           >
             <div className="grid gap-5 sm:grid-cols-2">
@@ -234,7 +237,7 @@ export function Contact() {
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div className="needs-js mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Button type="submit" withArrow>
                 Send Project Brief
               </Button>
@@ -245,6 +248,18 @@ export function Contact() {
                 Required
               </p>
             </div>
+
+            {/* Shown only when scripting is off, where the button above has
+                nothing to run. A link is exempt from the mixed-form check a
+                `mailto:` form action would trip. */}
+            <p className="no-js tech mt-8 text-muted">
+              Sending the brief needs JavaScript — there is no server behind this form, so the
+              browser composes the email itself. With scripts off, write to{' '}
+              <a href={`mailto:${CONTACT.email}`} className="link">
+                {CONTACT.email}
+              </a>{' '}
+              with the same details.
+            </p>
 
             <p aria-live="polite" className="tech mt-6 border-t border-rule pt-5 text-muted">
               {handedOff

@@ -134,12 +134,19 @@ with the brand red at its centre, which survives both a light and a dark browser
 ## The project form
 
 `src/components/sections/Contact.tsx` has no backend. Submitting composes a `mailto:`
-from the field values and hands it to the visitor's own mail client; the form's plain
-`action="mailto:…"` does the same thing with JavaScript disabled. Nothing is stored on
+from the field values and hands it to the visitor's own mail client. Nothing is stored on
 the site and no third-party service sees it, which is what `/privacy` says.
 
-If a real endpoint is ever added, `onSubmit` is the only function that has to change —
-and `/privacy` has to change with it.
+The `<form>` carries no `action`, `method` or `encType` — the submit never leaves the
+browser, so there is nothing for those attributes to describe. A `mailto:` action would
+work as a no-script fallback, but Chrome treats a form action that is not an HTTPS URL as
+mixed content: it warns *"This form is not secure"* and turns autofill off on every field.
+With scripting unavailable the send button is swapped for a plain `mailto:` link instead,
+using the same `html.js` switch as the scroll reveals (`.needs-js` / `.no-js` in
+`src/styles/index.css`).
+
+If a real endpoint is ever added it must be `https://`, `onSubmit` is the only function
+that has to change — and `/privacy` has to change with it.
 
 ## Ground rules in the code
 
