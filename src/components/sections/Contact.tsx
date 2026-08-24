@@ -3,6 +3,7 @@ import { SERVICES } from '../../data/services'
 import { AUTHORIZATION_NOTICE, CONTACT, FEATURED_REPO, SOCIALS } from '../../data/site'
 import { Button } from '../ui/Button'
 import { IconShield, SocialIcon } from '../ui/Glyphs'
+import { Plate } from '../ui/Plate'
 import { Eyebrow } from '../ui/Section'
 import { Reveal } from '../ui/Reveal'
 
@@ -122,7 +123,20 @@ export function Contact() {
           </Reveal>
 
           <Reveal delay={190}>
-            <p className="tech mt-11 flex items-start gap-3 border-l border-gold/40 pl-4 text-muted">
+            {/* The one place on the page where security is stated as a
+                commitment rather than listed as a service, so the drawing goes
+                here and gives the notice under it something to sit on. */}
+            <Plate
+              className="mt-11 max-w-[22rem]"
+              src="/images/security-assessment.jpg"
+              width={779}
+              height={516}
+              sizes="(min-width: 1024px) 22rem, 100vw"
+              alt="A shield and padlock over a network, marked threat detected and system protected."
+              label="Assessment"
+              note="Illustrative"
+            />
+            <p className="tech mt-6 flex items-start gap-3 border-l border-gold/40 pl-4 text-muted">
               <IconShield className="mt-0.5 w-4 shrink-0 text-gold" />
               {AUTHORIZATION_NOTICE}
             </p>

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { PROCESS } from '../../data/process'
 import { useScrollProgress } from '../../lib/hooks'
+import { Plate } from '../ui/Plate'
 import { Reveal } from '../ui/Reveal'
 import { Section, SectionHeading } from '../ui/Section'
 
@@ -62,6 +63,13 @@ export function Process() {
                       </li>
                     ))}
                   </ul>
+                  {step.plate ? (
+                    <Plate
+                      className="mt-9 max-w-[26rem]"
+                      sizes="(min-width: 768px) 26rem, 100vw"
+                      {...step.plate}
+                    />
+                  ) : null}
                 </div>
               </Reveal>
             ))}

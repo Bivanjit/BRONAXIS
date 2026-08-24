@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bronaxis.com/sitemap.xml
+Sitemap: https://bronaxis.in/sitemap.xml

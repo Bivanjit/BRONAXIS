@@ -1,6 +1,7 @@
 import { SERVICES } from '../../data/services'
 import { Link } from '../../lib/router'
 import { IconShield, SERVICE_GLYPHS } from '../ui/Glyphs'
+import { Plate } from '../ui/Plate'
 import { Reveal } from '../ui/Reveal'
 import { Section, SectionHeading } from '../ui/Section'
 
@@ -18,6 +19,18 @@ export function Services() {
           eyebrow="Services"
           title="Six services. One way of building."
           deck="Every engagement starts in the same place: the workflow you already run, and the parts of it a machine should be doing instead."
+          aside={
+            <Plate
+              className="mt-10 max-w-[34rem]"
+              src="/images/automation-hub.jpg"
+              width={764}
+              height={513}
+              sizes="(min-width: 1024px) 34rem, 100vw"
+              alt="Intake, workflow, data flow, decision, integration and action arranged around a central automation hub."
+              label="Intake → decision → action"
+              note="Illustrative"
+            />
+          }
         />
 
         <ul className="mt-16 md:mt-20">

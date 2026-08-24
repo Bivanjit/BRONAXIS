@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import {
   BoxGeometry,
   BufferAttribute,
@@ -21,10 +21,16 @@ import {
  * settle into a data store and an application — with a retry path back to the
  * router. Packets travel the edges: blue before the AI layer, violet after it.
  *
- * This module is code-split and only imported on the client, only for viewports
- * wide enough to justify the bytes, only once the hero is on screen, and never
- * when the visitor prefers reduced motion. The static SVG schematic underneath
- * carries the accessible description, so everything here is aria-hidden.
+ * This module is code-split and only imported on the client, only once the hero
+ * is on screen, and never when the visitor prefers reduced motion or has data
+ * saver on. The static SVG schematic underneath carries the accessible
+ * description, so everything here is aria-hidden — and it stays visible until
+ * the first rendered frame reports back, so a device that cannot initialise
+ * WebGL keeps the drawing rather than a hole.
+ *
+ * A mouse follows the graph by hovering anywhere near it. A finger drags it: the
+ * surface takes horizontal gestures and leaves vertical ones to the page, so
+ * scrolling past the hero is never trapped.
  */
 
 type NodeKind = 'source' | 'gate' | 'ai' | 'worker' | 'store' | 'app'
@@ -348,9 +354,21 @@ function Scene({
   )
 }
 
-function clamp(value: number): number {
-  return Math.max(-1.2, Math.min(1.2, value))
+/** Hover reaches ±1 at the edges of the plate; a drag can wind past that, so the
+ *  limit is loose enough to turn the graph most of the way round and tight
+ *  enough that it can never be spun to face away from the camera. */
+function clamp(value: number, limit: number): number {
+  return Math.max(-limit, Math.min(limit, value))
 }
+
+/** A drag across the full width of the plate turns the graph about this far, in
+ *  the same units hover uses — so `Scene` needs no knowledge of which it got. */
+const DRAG_GAIN = 2.4
+const DRAG_LIMIT = 4.5
+
+/** Below this the gesture could still become a scroll, so it is left alone.
+ *  Past it, horizontal intent is clear and the graph takes the pointer. */
+const DRAG_SLOP = 8
 
 export default function SystemGraph({ active, onReady }: { active: boolean; onReady: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -360,31 +378,108 @@ export default function SystemGraph({ active, onReady }: { active: boolean; onRe
     [],
   )
 
-  // Tracked on the window rather than the canvas so the canvas can stay
-  // `pointer-events: none` and never intercept selection or clicks.
+  // A fine pointer hovers; a coarse one has to drag. The surface that takes the
+  // drag is only mounted for coarse pointers, so a mouse never loses a click to
+  // it, and the canvas itself stays `pointer-events: none` either way.
+  const [coarse, setCoarse] = useState(false)
+
   useEffect(() => {
-    if (!window.matchMedia('(pointer: fine)').matches) return
+    const fine = window.matchMedia('(pointer: fine)')
+    const sync = () => setCoarse(!fine.matches)
+    sync()
+    fine.addEventListener('change', sync)
+    return () => fine.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
+    if (coarse) return
     const onMove = (event: PointerEvent) => {
       const rect = rootRef.current?.getBoundingClientRect()
       if (!rect || rect.width === 0) return
-      pointer.current.x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1)
-      pointer.current.y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1)
+      pointer.current.x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, 1.2)
+      pointer.current.y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, 1.2)
     }
     window.addEventListener('pointermove', onMove, { passive: true })
     return () => window.removeEventListener('pointermove', onMove)
-  }, [])
+  }, [coarse])
+
+  // One finger, tracked as a delta from where it went down and accumulated into
+  // the same ref hover writes. `touch-action: pan-y` on the surface hands every
+  // vertical gesture to the page before this ever sees it, so the only thing
+  // captured is a sideways drag the visitor aimed at the graph.
+  const drag = useRef({ id: -1, x: 0, y: 0, from: { x: 0, y: 0 }, decided: false })
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (drag.current.id !== -1 || !event.isPrimary) return
+    drag.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      from: { ...pointer.current },
+      decided: false,
+    }
+  }
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const state = drag.current
+    if (state.id !== event.pointerId) return
+
+    const rect = rootRef.current?.getBoundingClientRect()
+    if (!rect || rect.width === 0) return
+
+    const dx = event.clientX - state.x
+    const dy = event.clientY - state.y
+
+    if (!state.decided) {
+      if (Math.abs(dx) < DRAG_SLOP && Math.abs(dy) < DRAG_SLOP) return
+      // The browser has already committed a vertical gesture to the page by
+      // now; only claim the pointer when the finger went sideways instead.
+      if (Math.abs(dx) <= Math.abs(dy)) {
+        state.id = -1
+        return
+      }
+      state.decided = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+
+    pointer.current.x = clamp(state.from.x + (dx / rect.width) * 2 * DRAG_GAIN, DRAG_LIMIT)
+    pointer.current.y = clamp(state.from.y + (dy / rect.height) * 2 * DRAG_GAIN, DRAG_LIMIT)
+  }
+
+  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (drag.current.id !== event.pointerId) return
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+    drag.current.id = -1
+  }
 
   return (
     <div ref={rootRef} aria-hidden className="absolute inset-0">
       <Canvas
         frameloop={active ? 'always' : 'never'}
-        dpr={[1, 1.75]}
+        // A phone renders this at its own pixel ratio and a retina laptop at
+        // 1.75; the graph is all hairlines, so the extra samples are where its
+        // crispness comes from, and the ceiling is what keeps a mid-range
+        // handset from shading four times the pixels it needs to.
+        dpr={coarse ? [1, 1.5] : [1, 1.75]}
         camera={{ fov: 30, position: [0, 0.35, 14], near: 0.1, far: 44 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         style={{ pointerEvents: 'none' }}
       >
         <Scene pointer={pointer} labelRefs={labelRefs} onReady={onReady} />
       </Canvas>
+
+      {coarse ? (
+        <div
+          className="absolute inset-0"
+          style={{ touchAction: 'pan-y' }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        />
+      ) : null}
 
       <div className="pointer-events-none absolute inset-0 hidden lg:block">
         {LABELS.map((label, index) => (
@@ -410,6 +505,11 @@ export default function SystemGraph({ active, onReady }: { active: boolean; onRe
           </span>
         ))}
       </div>
+      {coarse ? (
+        <span className="pointer-events-none absolute bottom-3.5 left-4 font-mid text-[0.625rem] tracking-[0.16em] text-muted uppercase sm:left-5">
+          Drag to rotate
+        </span>
+      ) : null}
     </div>
   )
 }

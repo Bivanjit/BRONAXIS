@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generate the raster assets this site needs: the Open Graph card, the PNG icons
-the SVG favicon cannot cover (older browsers, iOS, the manifest), and the About
-portrait — cropped and re-encoded from a supplied photograph, or a labelled
-placeholder if none has been supplied.
+the SVG favicon cannot cover (older browsers, iOS, the manifest), the brand mark
+and section visuals prepared from the supplied artwork, and the About portrait —
+cropped and re-encoded from a supplied photograph, or a labelled placeholder if
+none has been supplied.
 
-Run once, or after changing the brand marks or the portrait:
+Run once, or after changing the brand marks, the artwork or the portrait:
 
     python scripts/make-images.py
 
@@ -429,7 +430,7 @@ def make_og() -> None:
     tracked(draw, (660, 152), "SYSTEM TOPOLOGY", mono(10), MUTED, 1.5)
     draw_graph(draw, board)
 
-    tracked(draw, (72, 548), "BRONAXIS.COM", mono(12), MUTED, 1.2)
+    tracked(draw, (72, 548), "BRONAXIS.IN", mono(12), MUTED, 1.2)
 
     image.resize((W, H), Image.LANCZOS).save(PUBLIC / "og.png", optimize=True)
     print("wrote public/og.png")
@@ -511,6 +512,124 @@ def make_portrait() -> None:
     print("wrote public/images/bivanjit-paul.jpg (placeholder — no photograph supplied)")
 
 
+# --- The supplied logo ------------------------------------------------------
+
+LOGO_MARK_OUT = PUBLIC / "images" / "bronaxis-mark.png"
+LOGO_MARK_SIZE = 160  # displayed at 22px, so sharp to DPR 4 and still a few kB
+
+# The supplied artwork is a stacked lockup on white: diamond mark, BRONAXIS
+# wordmark, a rule, then a tagline. Only the mark band is taken. The header and
+# footer set the wordmark in the site's own face beside it, because the lockup's
+# own wordmark would render about five pixels tall in a 68px header — and the
+# tagline is deliberately left out of the crop.
+LOGO_MARK_BOX = (327, 194, 870, 737)
+
+
+def logo_source() -> Path | None:
+    """$BRONAXIS_LOGO first, then logo.jpg sitting beside package.json."""
+    for candidate in (os.environ.get("BRONAXIS_LOGO", ""), ROOT / "logo.jpg"):
+        if candidate and Path(candidate).exists():
+            return Path(candidate)
+    return None
+
+
+def key_white(image: Image.Image) -> Image.Image:
+    """Lifts flat artwork off the white it was drawn on.
+
+    The file is the artwork already composited over white, so every pixel is
+    `obs = colour * a + 255 * (1 - a)`. The darkest channel is the one the ink
+    pushed furthest from white, which gives `a = (255 - min(r, g, b)) / 255`;
+    solving the same equation for `colour` recovers straight alpha that
+    composites back to exactly the original over a white surface, and lets the
+    mark sit on a tinted band without a white box around it.
+
+    Downsample before calling this, never after: resampling straight alpha
+    mixes in the meaningless colour of the fully transparent pixels.
+    """
+    out = bytearray()
+    pixels = image.tobytes()
+    for index in range(0, len(pixels), 3):
+        r, g, b = pixels[index], pixels[index + 1], pixels[index + 2]
+        alpha = 255 - min(r, g, b)
+        if alpha == 0:
+            out += b"\xff\xff\xff\x00"
+            continue
+        for channel in (r, g, b):
+            out.append(min(255, max(0, round((channel - 255 + alpha) * 255 / alpha))))
+        out.append(alpha)
+    return Image.frombytes("RGBA", image.size, bytes(out))
+
+
+def make_logo_mark() -> None:
+    source = logo_source()
+    if source is None:
+        if LOGO_MARK_OUT.exists():
+            print("kept public/images/bronaxis-mark.png (no logo source beside package.json)")
+            return
+        raise SystemExit(
+            "make-images: no logo found. Put the brand artwork at logo.jpg beside "
+            "package.json, or point BRONAXIS_LOGO at it, and run again."
+        )
+
+    LOGO_MARK_OUT.parent.mkdir(parents=True, exist_ok=True)
+    side = (LOGO_MARK_SIZE, LOGO_MARK_SIZE)
+    mark = Image.open(source).convert("RGB").crop(LOGO_MARK_BOX).resize(side, Image.LANCZOS)
+    key_white(mark).save(LOGO_MARK_OUT, "PNG", optimize=True)
+    size_kb = LOGO_MARK_OUT.stat().st_size / 1024
+    print(
+        f"wrote public/images/bronaxis-mark.png "
+        f"({LOGO_MARK_SIZE}x{LOGO_MARK_SIZE}, {size_kb:.0f} kB) from {source.name}"
+    )
+
+
+# --- Supplied section visuals -----------------------------------------------
+
+# Renders supplied as oversized PNGs. Each is re-encoded at the width the layout
+# actually uses: none of them has a transparent pixel, and a progressive JPEG of
+# a shaded render is a fraction of the PNG. Source name -> served name, then the
+# widest the layout will ever draw it on a 2x display.
+VISUALS = [
+    ("1.png", "automation-hub.jpg", 900),
+    ("2.png", "architecture-layers.jpg", 900),
+    ("3.jpg", "operations-dashboard.jpg", 1200),
+    ("4.png", "security-assessment.jpg", 900),
+]
+
+
+def make_visuals() -> None:
+    out_dir = PUBLIC / "images"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    for source_name, out_name, max_width in VISUALS:
+        source = ROOT / source_name
+        out = out_dir / out_name
+        if not source.exists():
+            print(f"skipped public/images/{out_name} (no {source_name} beside package.json)")
+            continue
+
+        # The extension on the original is not trusted; several of these are PNGs
+        # named .jpg. Alpha is flattened onto white, though none of them use it.
+        image = Image.open(source)
+        if image.mode in ("RGBA", "LA", "P"):
+            image = image.convert("RGBA")
+            flat = Image.new("RGB", image.size, PAPER)
+            flat.paste(image, mask=image.getchannel("A"))
+            image = flat
+        else:
+            image = image.convert("RGB")
+
+        if image.width > max_width:
+            height = round(image.height * max_width / image.width)
+            image = image.resize((max_width, height), Image.LANCZOS)
+
+        image.save(out, "JPEG", quality=86, optimize=True, progressive=True)
+        size_kb = out.stat().st_size / 1024
+        print(
+            f"wrote public/images/{out_name} "
+            f"({image.width}x{image.height}, {size_kb:.0f} kB) from {source_name}"
+        )
+
+
 def make_icon(size: int, name: str, diamond: float, crosshair: bool) -> None:
     """`diamond` is the signal diamond's width as a fraction of the canvas. The
     small favicon drops the crosshair and enlarges the diamond, because 32px is
@@ -542,6 +661,8 @@ def main() -> int:
     print(f"mono font:    {MONO_FONT}")
     make_og()
     make_portrait()
+    make_logo_mark()
+    make_visuals()
     make_icon(32, "favicon-32.png", 0.80, crosshair=False)
     make_icon(180, "apple-touch-icon.png", 0.46, crosshair=True)
     make_icon(192, "icon-192.png", 0.46, crosshair=True)

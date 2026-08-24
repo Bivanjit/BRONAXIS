@@ -112,21 +112,6 @@ export const SERVICE_GLYPHS = {
 
 export type ServiceGlyph = keyof typeof SERVICE_GLYPHS
 
-/* --- Brand mark ---------------------------------------------------------- */
-
-/** A node on an axis: crosshair plus a filled decision diamond. The inner
- *  diamond is punched out in the surface colour, so the mark inverts correctly
- *  in the navy footer without a second copy of the artwork. */
-export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 22 22" className={className} aria-hidden focusable="false">
-      <path d="M11 1v20M1 11h20" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1" />
-      <path d="M11 5 17 11l-6 6-6-6Z" fill="var(--color-blue)" />
-      <path d="M11 8.2 13.8 11 11 13.8 8.2 11Z" fill="var(--color-paper)" />
-    </svg>
-  )
-}
-
 /* --- Utility icons ------------------------------------------------------- */
 
 export function IconArrow({ className }: { className?: string }) {

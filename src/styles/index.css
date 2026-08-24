@@ -47,12 +47,12 @@
   --color-gold: #e8b83a;
   --color-gold-ink: #8a6608;
 
-  /* Three faces, three jobs. Instrument Serif sets the large headings: a
-     modern editorial serif, one weight, low stroke contrast — printed rather
-     than fashion-magazine. Plus Jakarta Sans carries every medium-weight role:
-     subheads, labels, buttons, nav, the wordmark. Inter stays quiet and does
-     the body copy and the form UI. */
-  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  /* Three faces, three jobs. Playfair Display sets the large headings: an
+     editorial serif with a real weight axis, so the headline can carry a
+     little more stem without being faked bold. Plus Jakarta Sans carries every
+     medium-weight role: subheads, labels, buttons, nav, the wordmark. Inter
+     stays quiet and does the body copy and the form UI. */
+  --font-display: 'Playfair Display', 'Iowan Old Style', Georgia, serif;
   --font-mid: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -87,8 +87,8 @@
     /* Inter sits a touch wide at text sizes; a hair of negative tracking is
        what its own spec recommends. */
     letter-spacing: -0.006em;
-    /* Every weight the site asks for is inside a declared axis — Instrument
-       Serif 400, Jakarta 400–700, Inter 400–600 — so synthesis is never
+    /* Every weight the site asks for is inside a declared axis — Playfair
+       Display 400–700, Jakarta 400–700, Inter 400–600 — so synthesis is never
        needed, and a heading can never be faked bold. */
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
@@ -100,12 +100,14 @@
     scroll-margin-top: 6rem;
   }
 
-  /* Large headings are the serif at its single weight; medium ones are the
-     sans, which is where weight contrast comes from instead. */
+  /* Large headings are the serif at its medium weight — 500, a real cut from
+     the variable file, because at 40px and up the regular reads thin against
+     the body copy. Medium headings are the sans, which is where the rest of
+     the weight contrast comes from. */
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: -0.01em;
     line-height: 1.1;
     text-wrap: balance;
@@ -198,23 +200,25 @@
   }
 
   /* --- Type roles -------------------------------------------------------- */
-  /* Instrument Serif is compact and low-contrast, so it holds a tighter fit
-     than a Didone would — but its ascenders are tall, so the leading stays
-     above 1.05 to keep two headline lines from touching. */
+  /* Playfair Display is set at 500 here, not 400: at these sizes the regular
+     weight's hairlines go thin and the line stops holding the page. The
+     medium cut keeps the stems solid without tipping into a bold headline.
+     Its ascenders and descenders are long, so the leading stays above 1.05 to
+     keep two headline lines from touching. */
   .display-xl {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 500;
     font-size: clamp(2.5rem, 5.6vw, 4.25rem);
-    line-height: 1.06;
-    letter-spacing: -0.012em;
+    line-height: 1.08;
+    letter-spacing: -0.014em;
   }
 
   .display-lg {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 500;
     font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-    line-height: 1.12;
-    letter-spacing: -0.01em;
+    line-height: 1.14;
+    letter-spacing: -0.012em;
   }
 
   /* The medium tier hands off to the sans: titles at this size need to sit

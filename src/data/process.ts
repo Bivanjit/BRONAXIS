@@ -4,6 +4,17 @@ export type ProcessStep = {
   description: string
   /** What the client actually receives at the end of the step. */
   artifacts: string[]
+  /** A drawing of what the step produces, where one exists. Only Optimize hands
+   *  over something you can look at; the rest hand over documents and a running
+   *  system, and are left as words. */
+  plate?: {
+    src: string
+    alt: string
+    width: number
+    height: number
+    label: string
+    note?: string
+  }
 }
 
 export const PROCESS: ProcessStep[] = [
@@ -30,5 +41,15 @@ export const PROCESS: ProcessStep[] = [
     title: 'Optimize',
     description: 'Monitor it in production, improve what drifts, and document the whole thing.',
     artifacts: ['Runbook', 'Logs and alerts', 'Handoff'],
+    plate: {
+      src: '/images/operations-dashboard.jpg',
+      alt: 'An operations dashboard on a phone: workflow runs, integrations, task counts and uptime.',
+      width: 1200,
+      height: 800,
+      label: 'Operations view',
+      // The figures inside the render are placeholders, not results. Said out
+      // loud in the caption rather than left for a visitor to assume.
+      note: 'Sample data, not a client system',
+    },
   },
 ]

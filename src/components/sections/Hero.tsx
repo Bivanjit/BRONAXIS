@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState, type CSSProperties } from 'react'
 import { BRAND } from '../../data/site'
-import { useInView, useMediaQuery, usePrefersReducedMotion } from '../../lib/hooks'
+import { useInView, usePrefersReducedMotion } from '../../lib/hooks'
 import { Boundary } from '../ui/Boundary'
 import { ButtonLink } from '../ui/Button'
 import { Schematic, type SchematicSpec } from '../ui/Schematic'
@@ -45,15 +45,29 @@ const HERO_SPEC: SchematicSpec = {
 
 const FLOW = ['Ingress', 'Gateway', 'AI routing', 'Workers', 'Store / App']
 
+/** The label above the headline. Split on its own separator so a narrow phone
+ *  wraps between disciplines instead of stranding a bullet at the start of a
+ *  line — and so it states what the studio does rather than an availability
+ *  status that would need maintaining to stay true. */
+const DISCIPLINES = BRAND.tagline.split('•').map((part) => part.trim())
+
 export function Hero() {
   const reducedMotion = usePrefersReducedMotion()
-  // three.js is a real download. Below this width the SVG schematic is both
-  // large enough to read and cheaper on the devices that need it most.
-  const wideEnough = useMediaQuery('(min-width: 640px)')
   const [visualRef, visualInView] = useInView<HTMLDivElement>({ once: false, rootMargin: '160px' })
   const [entered, setEntered] = useState(false)
   const [seen, setSeen] = useState(false)
   const [canvasReady, setCanvasReady] = useState(false)
+
+  // three.js is a real download, and data saver is the one signal a browser
+  // gives that is actually about cost rather than guesswork. Everything else is
+  // handled downstream: a device that cannot initialise WebGL never reports a
+  // frame, so the schematic below simply stays visible.
+  const [dataSaver] = useState(
+    () =>
+      typeof navigator !== 'undefined' &&
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
+        true,
+  )
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setEntered(true))
@@ -64,7 +78,7 @@ export function Hero() {
     if (visualInView) setSeen(true)
   }, [visualInView])
 
-  const show3D = seen && wideEnough && !reducedMotion
+  const show3D = seen && !reducedMotion && !dataSaver
 
   return (
     <section aria-labelledby="hero-title" className="relative isolate grain overflow-hidden">
@@ -83,14 +97,19 @@ export function Hero() {
             className="hero-stagger lg:col-span-6 xl:col-span-5 xl:col-start-1"
           >
             <p
-              className="label inline-flex items-center gap-2.5 border border-rule-2 px-3 py-1.5 text-slate"
+              className="label inline-flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border border-rule-2 px-3 py-2 text-slate"
               style={{ '--stagger': '40ms' } as CSSProperties}
             >
-              <span aria-hidden className="relative flex size-1.5">
-                <span className="absolute inset-0 animate-ping bg-blue" />
-                <span className="relative size-1.5 bg-blue" />
-              </span>
-              Available for new projects
+              {DISCIPLINES.map((discipline, index) => (
+                <span key={discipline} className="flex items-center gap-2.5">
+                  {index > 0 ? (
+                    <span aria-hidden className="text-rule-3">
+                      •
+                    </span>
+                  ) : null}
+                  {discipline}
+                </span>
+              ))}
             </p>
 
             <h1

@@ -1,6 +1,7 @@
 import { BRAND, CONTACT, SOCIALS } from '../../data/site'
 import { Link } from '../../lib/router'
-import { LogoMark, SocialIcon } from '../ui/Glyphs'
+import { BrandMark } from '../ui/BrandMark'
+import { SocialIcon } from '../ui/Glyphs'
 
 /** Evaluated once per build and once per page load; the two can only differ
  *  across a new year, so the copyright line opts out of hydration warnings. */
@@ -50,8 +51,8 @@ export function Footer() {
     <footer className="tone-dark bg-navy">
       <div className="shell grid gap-12 py-16 md:grid-cols-2 md:py-20 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <Link href="/" className="group inline-flex items-center gap-2.5 text-ink">
-            <LogoMark className="w-[1.375rem] shrink-0 transition-transform duration-500 ease-out-expo group-hover:rotate-90" />
+          <Link href="/" className="inline-flex items-center gap-2.5 text-ink">
+            <BrandMark className="w-6" />
             <span className="font-mid text-[0.9375rem] font-semibold tracking-[0.16em]">
               {BRAND.name}
             </span>

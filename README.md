@@ -41,6 +41,11 @@ npm run preview
 
 ## Project Structure
 
+`SITE_URL` in `src/data/site.ts` is the single source for canonical URLs, Open Graph
+URLs and the sitemap. Change it there, then update the absolute `https://bronaxis.in`
+URLs in `index.html` (the `og:image` and the JSON-LD block) and the `Sitemap:` line in
+`public/robots.txt`.
+
 src/components contains the website components.
 
 src/data contains the site's content, including services, projects, process, contact details, and site configuration.

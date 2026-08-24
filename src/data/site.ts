@@ -4,7 +4,7 @@
  * canonical links, Open Graph URLs and the sitemap.
  */
 
-export const SITE_URL = 'https://bronaxis.com'
+export const SITE_URL = 'https://bronaxis.in'
 
 export const BRAND = {
   name: 'BRONAXIS',
@@ -13,7 +13,7 @@ export const BRAND = {
 } as const
 
 export const CONTACT = {
-  email: 'paulbivanjit@gmail.com',
+  email: 'contact@bronaxis.in',
   phone: '+91 70023 03764',
   phoneHref: '+917002303764',
 } as const
@@ -34,7 +34,7 @@ export const SOCIALS: SocialLink[] = [
     icon: 'linkedin',
   },
   { label: 'X', handle: 'term.ronin', href: 'https://x.com/term.ronin', icon: 'x' },
-  { label: 'Instagram', handle: 'bivan7x', href: 'https://instagram.com/bivan7x', icon: 'instagram' },
+  { label: 'Instagram', handle: 'bronaxis', href: 'https://instagram.com/bronaxis', icon: 'instagram' },
 ]
 
 export const FEATURED_REPO = 'https://github.com/Bivanjit/ai-ops-request-triage'

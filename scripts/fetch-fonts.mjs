@@ -17,10 +17,12 @@ const UA =
 
 /** Faces downloaded from Google Fonts. @type {{query: string, file: string, family: string}[]} */
 const FACES = [
-  // Large headings. Instrument Serif is a modern editorial serif: low stroke
-  // contrast, compact widths, one weight. It gives the headlines a printed
-  // quality without the fashion-magazine contrast of a Didone.
-  { query: 'Instrument+Serif:wght@400', file: 'instrument-latin', family: 'Instrument Serif' },
+  // Large headings. Playfair Display is an editorial serif with a real weight
+  // axis, which is why it replaced Instrument Serif here: Instrument ships one
+  // weight, and `font-synthesis-weight: none` means a heavier display line has
+  // to come from a downloaded weight rather than a faked one. 500 is the
+  // headline weight; 700 is kept for anything that ever needs to go further.
+  { query: 'Playfair+Display:wght@400..700', file: 'playfair-latin-var', family: 'Playfair Display' },
   // Medium weight: subheads, labels, buttons, nav, the wordmark.
   { query: 'Plus+Jakarta+Sans:wght@400..700', file: 'jakarta-latin-var', family: 'Plus Jakarta Sans' },
   // Crisp UI: body copy, form fields, anything that has to stay quiet.

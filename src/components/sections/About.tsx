@@ -30,9 +30,7 @@ export function About() {
               repetitive work, and turn manual processes into something reliable and repeatable.
             </p>
             <p className="mt-5 max-w-[54ch] text-[0.9375rem] leading-[1.62] text-slate">
-              I’m Bivanjit Paul, a student and independent developer working across software,
-              automation, AI integrations, and digital systems. I’m interested in understanding how a
-              process works, finding where it breaks, and then engineering a better version.
+          I’m Bivanjit Paul, the founder and developer behind BRONAXIS. I build software, AI automations, integrations, and digital systems that turn repetitive work into reliable workflows. I approach every project by first understanding how the process actually works, where time and effort are being lost, and what can be improved. From there, I design and build practical systems that reduce manual work, connect the tools a business already uses, and make everyday operations easier to manage.
             </p>
           </Reveal>
         </div>

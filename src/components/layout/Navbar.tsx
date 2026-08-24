@@ -2,8 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { BRAND, CONTACT, NAV_LINKS, SOCIALS } from '../../data/site'
 import { useActiveSection, useScrollLock, useScrolled } from '../../lib/hooks'
 import { Link, useRouter } from '../../lib/router'
+import { BrandMark } from '../ui/BrandMark'
 import { ButtonLink } from '../ui/Button'
-import { LogoMark, IconArrow, SocialIcon } from '../ui/Glyphs'
+import { IconArrow, SocialIcon } from '../ui/Glyphs'
 
 const SECTION_IDS = NAV_LINKS.map((link) => link.id)
 
@@ -67,10 +68,10 @@ export function Navbar() {
         >
           <Link
             href="/"
-            className="group flex items-center gap-2.5 text-ink"
+            className="flex items-center gap-2.5 text-ink"
             aria-label={`${BRAND.name} — home`}
           >
-            <LogoMark className="w-[1.375rem] shrink-0 text-ink transition-transform duration-500 ease-out-expo group-hover:rotate-90" />
+            <BrandMark priority className="w-[1.375rem] md:w-6" />
             <span className="font-mid text-[0.9375rem] font-semibold tracking-[0.16em]">
               {BRAND.name}
             </span>

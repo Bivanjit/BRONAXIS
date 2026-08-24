@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { TRANSFORM_PAIRS } from '../../data/transformation'
+import { Plate } from '../ui/Plate'
 import { Reveal } from '../ui/Reveal'
 import { Section, SectionHeading } from '../ui/Section'
 
@@ -18,6 +19,18 @@ export function Transformation() {
           eyebrow="From chaos to system"
           title="Same inputs. Different infrastructure."
           deck="None of this is exotic. It is the ordinary way work leaks, and the ordinary engineering that stops it."
+          aside={
+            <Plate
+              className="mt-10 max-w-[34rem]"
+              src="/images/architecture-layers.jpg"
+              width={821}
+              height={551}
+              sizes="(min-width: 1024px) 34rem, 100vw"
+              alt="Three stacked layers — frontend, API layer and database — connected in sequence."
+              label="Frontend / API / data"
+              note="Illustrative"
+            />
+          }
         />
 
         <div className="mt-16 md:mt-20">
