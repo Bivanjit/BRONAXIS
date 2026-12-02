@@ -1,5 +1,4 @@
 import type { SchematicSpec } from '../components/ui/Schematic'
-import { FEATURED_REPO } from './site'
 
 export type Project = {
   id: string
@@ -22,7 +21,6 @@ export const PROJECTS: Project[] = [
       'Incoming operational requests are normalised, classified by an LLM, then routed to the queue that owns them — with the reasoning kept as a reviewable decision trail rather than a black box.',
     stack: ['Python', 'LLM classification', 'Rule fallbacks', 'Queue routing', 'Audit trail'],
     featured: true,
-    link: { label: 'View on GitHub', href: FEATURED_REPO },
     schematic: {
       description:
         'Three request sources feed a normaliser, which passes into an LLM classifier. The classifier routes to three owner queues, and every decision is written to an audit store.',
