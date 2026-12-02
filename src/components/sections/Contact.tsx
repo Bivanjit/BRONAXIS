@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { SERVICES } from '../../data/services'
-import { AUTHORIZATION_NOTICE, CONTACT, FEATURED_REPO, SOCIALS } from '../../data/site'
+import { AUTHORIZATION_NOTICE, CONTACT, SOCIALS } from '../../data/site'
 import { Button } from '../ui/Button'
 import { IconShield, SocialIcon } from '../ui/Glyphs'
 import { Plate } from '../ui/Plate'
@@ -280,16 +280,7 @@ export function Contact() {
                 ? 'Your mail app should now be open with the brief filled in. If it did not open, send the same details straight to the address on the left.'
                 : 'This form opens your own email client — nothing is stored on this site and no third-party service sees it.'}
             </p>
-          </form>
-
-          <p className="tech mt-6 text-muted">
-            Prefer to read code first?{' '}
-            <a href={FEATURED_REPO} target="_blank" rel="noopener noreferrer" className="link">
-              The triage system is on GitHub
-            </a>
-            .
-          </p>
-        </Reveal>
+          </form></Reveal>
       </div>
     </section>
   )
