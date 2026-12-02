@@ -1,23 +1,46 @@
-import { About } from '../components/sections/About'
-import { Contact } from '../components/sections/Contact'
-import { Hero } from '../components/sections/Hero'
-import { Process } from '../components/sections/Process'
-import { Services } from '../components/sections/Services'
-import { Transformation } from '../components/sections/Transformation'
-import { Why } from '../components/sections/Why'
-import { Work } from '../components/sections/Work'
+import { useState } from 'react'
 
+const services = [
+  { n: '01', title: 'AI automation', copy: 'Put repetitive work on autopilot. Connect tools, route information and use AI where judgement matters.', tags: ['Workflow automation', 'AI agents', 'n8n and integrations'], tone: 'blue' },
+  { n: '02', title: 'Software and web', copy: 'Fast, dependable websites and applications built around the way your team actually works.', tags: ['Web applications', 'Dashboards', 'APIs and databases'], tone: 'light' },
+  { n: '03', title: 'Security testing', copy: 'Find weaknesses before someone else does. Clear assessments, practical findings and remediation guidance.', tags: ['Website assessments', 'Vulnerability reviews', 'Remediation'], tone: 'dark' },
+  { n: '04', title: 'Digital systems', copy: 'Bring disconnected tools together with reliable integrations, data flows and internal systems.', tags: ['System integrations', 'Internal tools', 'Data workflows'], tone: 'red' },
+]
+const projects = [
+  { eyebrow: 'AI OPERATIONS', title: 'Request triage, without the busywork.', copy: 'A workflow that classifies incoming requests, routes them to the right place and keeps teams moving.', tag: 'Automation' },
+  { eyebrow: 'EDUCATION TECHNOLOGY', title: 'Tools that make learning measurable.', copy: 'SmartPrep Axom brings practice, mock tests and exam preparation into one focused experience.', tag: 'Product systems' },
+  { eyebrow: 'RESEARCH AND HARDWARE', title: 'Project Kavach.', copy: 'A CubeSat prototype exploring melanin-based radiation shielding and practical space systems.', tag: 'Research' },
+]
+function Arrow(){return <span aria-hidden="true">↗</span>}
 export function Home() {
-  return (
-    <>
-      <Hero />
-      <Services />
-      <Transformation />
-      <Work />
-      <Process />
-      <Why />
-      <About />
-      <Contact />
-    </>
-  )
+  const [emailCopied, setEmailCopied] = useState(false)
+  const copyEmail = async () => { try { await navigator.clipboard.writeText('contact@bronaxis.in'); setEmailCopied(true); window.setTimeout(() => setEmailCopied(false), 1800) } catch { window.location.href = 'mailto:contact@bronaxis.in' } }
+  return <div className="site-page">
+    <div className="announcement"><span>BRONAXIS STUDIO</span><span>AI automation · Software · Digital systems</span></div>
+    <section className="hero shell">
+      <div className="hero-copy">
+        <p className="eyebrow"><span className="live-dot"/> INDEPENDENT DIGITAL SYSTEMS STUDIO</p>
+        <h1>Good ideas deserve <span>better systems.</span></h1>
+        <p className="hero-lede">BRONAXIS builds software, automation and digital infrastructure that helps people do meaningful work with less friction.</p>
+        <div className="hero-actions"><a className="button button-dark" href="#services">Explore what we do <Arrow/></a><a className="text-link" href="#contact">Talk about a project <Arrow/></a></div>
+        <div className="hero-note"><span>BUILT WITH INTENT</span><span>Designed for real work, not demos.</span></div>
+      </div>
+      <div className="hero-art" aria-label="BRONAXIS brand mark">
+        <div className="art-glow"/><img src="/images/bronaxis-mark.png" alt="BRONAXIS geometric mark" /><div className="art-caption"><span>BRONAXIS</span><span>Ideas into infrastructure.</span></div>
+      </div>
+    </section>
+    <section className="category-strip"><div className="shell category-inner"><span>WHAT WE BUILD</span><a href="#services">Automation</a><a href="#services">Software</a><a href="#services">Security</a><a href="#services">Integrations</a><a href="#work">Selected work</a></div></section>
+    <section className="section shell" id="services">
+      <div className="section-heading"><div><p className="eyebrow">CAPABILITIES</p><h2>The right tools. <span>For the work ahead.</span></h2></div><p>From a single workflow to a complete product, we build systems that solve specific problems and keep working after launch.</p></div>
+      <div className="service-grid">{services.map(s=><article className={'service-card '+s.tone} key={s.n}><div className="card-top"><span>{s.n} / 04</span><span className="card-arrow"><Arrow/></span></div><div><h3>{s.title}</h3><p>{s.copy}</p></div><ul>{s.tags.map(t=><li key={t}>{t}</li>)}</ul></article>)}</div>
+    </section>
+    <section className="feature-band"><div className="shell feature-content"><div><p className="eyebrow">A BETTER WAY TO BUILD</p><h2>Less manual work.<br/><span>More room to think.</span></h2></div><div className="feature-side"><p>Good technology should make the complicated feel manageable. We focus on clear outcomes, thoughtful engineering and systems people can actually use.</p><a className="text-link" href="#process">How we work <Arrow/></a></div></div></section>
+    <section className="section shell" id="work">
+      <div className="section-heading"><div><p className="eyebrow">SELECTED WORK</p><h2>Made to work. <span>Built to matter.</span></h2></div><p>A few examples of the products, experiments and systems shaped by the studio.</p></div>
+      <div className="work-rail">{projects.map((p,i)=><article className={'work-card work-'+i} key={p.title}><div className="work-visual"><span className="work-index">0{i+1}</span><span className="work-symbol">{i===0?'↗':i===1?'◎':'◇'}</span><span className="work-tag">{p.tag}</span></div><div className="work-copy"><p className="eyebrow">{p.eyebrow}</p><h3>{p.title}</h3><p>{p.copy}</p></div></article>)}</div>
+    </section>
+    <section className="process-section" id="process"><div className="shell"><div className="section-heading"><div><p className="eyebrow">THE PROCESS</p><h2>Clear from day one. <span>Useful long after.</span></h2></div><p>No mystery handoffs. No unnecessary complexity. Just a focused path from problem to working system.</p></div><div className="steps"><article><span>01</span><h3>Understand</h3><p>Start with the problem, the people and the outcome that matters.</p></article><article><span>02</span><h3>Design</h3><p>Map the simplest system that can reliably do the job.</p></article><article><span>03</span><h3>Build</h3><p>Develop, test and refine with real use cases in mind.</p></article><article><span>04</span><h3>Support</h3><p>Document the work and help your team own what ships.</p></article></div></div></section>
+    <section className="about-section shell" id="about"><div className="about-mark"><img src="/logo.jpg" alt="BRONAXIS logo"/></div><div className="about-copy"><p className="eyebrow">ABOUT BRONAXIS</p><h2>Small studio. <span>Serious about the details.</span></h2><p>BRONAXIS is an independent digital systems studio founded by Bivanjit Paul. The work spans AI automation, software development, security assessment and product engineering.</p><p>We value practical thinking, direct communication and technology that earns its place.</p><a className="text-link" href="https://bivan.bronaxis.in" target="_blank" rel="noreferrer">Meet the founder <Arrow/></a></div></section>
+    <section className="contact-section" id="contact"><div className="shell contact-inner"><div><p className="eyebrow">HAVE SOMETHING IN MIND?</p><h2>Let's make it <span>work better.</span></h2><p>Tell us what you're trying to solve. We'll take it from there.</p></div><div className="contact-actions"><a className="button button-white" href="mailto:contact@bronaxis.in">Start a conversation <Arrow/></a><button className="copy-email" onClick={copyEmail}>{emailCopied?'Email copied':'contact@bronaxis.in'} <span>▣</span></button></div></div></section>
+  </div>
 }
