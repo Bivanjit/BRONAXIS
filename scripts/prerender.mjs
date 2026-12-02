@@ -46,31 +46,31 @@ function buildPage(route, appHtml) {
   html = replaceOnce(html, /<title>[\s\S]*?<\/title>/, `<title>${title}</title>`, '<title>')
   html = replaceOnce(
     html,
-    /<meta name="description" content="[\s\S]*?" \/>/,
+    /<meta name="description" content="[\s\S]*?"\s*\/>/,
     `<meta name="description" content="${description}" />`,
     'meta description',
   )
   html = replaceOnce(
     html,
-    /<meta property="og:title" content="[\s\S]*?" \/>/,
+    /<meta property="og:title" content="[\s\S]*?"\s*\/>/,
     `<meta property="og:title" content="${title}" />`,
     'og:title',
   )
   html = replaceOnce(
     html,
-    /<meta property="og:description" content="[\s\S]*?" \/>/,
+    /<meta property="og:description" content="[\s\S]*?"\s*\/>/,
     `<meta property="og:description" content="${ogDescription}" />`,
     'og:description',
   )
   html = replaceOnce(
     html,
-    /<meta property="og:url" content="[\s\S]*?" \/>/,
+    /<meta property="og:url" content="[\s\S]*?"\s*\/>/,
     `<meta property="og:url" content="${canonical}" />`,
     'og:url',
   )
   html = replaceOnce(
     html,
-    /<link rel="canonical" href="[\s\S]*?" \/>/,
+    /<link rel="canonical" href="[\s\S]*?"\s*\/>/,
     `<link rel="canonical" href="${canonical}" />`,
     'canonical',
   )
