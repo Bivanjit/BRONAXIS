@@ -63,3 +63,5 @@ https://bronaxis.in
 ## License
 
 This repository contains the BRONAXIS website and its original content and design.
+
+<!-- Deployment configuration is managed by Cloudflare Pages. -->
